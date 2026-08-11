@@ -1,0 +1,5 @@
+sensor_model,release_family,nominal_service_months
+aster-4,analog,72
+brim-7,analog,72
+calder-x,digital,72
+doria-pro,digital,72

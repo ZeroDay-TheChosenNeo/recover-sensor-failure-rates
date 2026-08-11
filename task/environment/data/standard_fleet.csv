@@ -1,0 +1,5 @@
+environment,target_weight
+indoor_dry,0.3
+indoor_dust,0.25
+outdoor_mild,0.25
+outdoor_harsh,0.2

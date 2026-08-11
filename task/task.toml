@@ -1,0 +1,56 @@
+artifacts = ["/app/failure_rates.json"]
+
+[task]
+name = "agent-eval/recover-sensor-failure-rates"
+description = "Rank sensor reliability from a left-truncated, condition-dependently inspected maintenance archive."
+
+[metadata]
+author_name = "ZeroDay-TheChosenNeo"
+author_email = "271747999+ZeroDay-TheChosenNeo@users.noreply.github.com"
+category = "data_science"
+subcategory = "survival_analysis"
+task_objective = ["analyze", "compare_or_select"]
+artifact_type = ["generated_output_artifact"]
+domain = "industrial-reliability"
+tags = ["survival-analysis", "inverse-probability-weighting", "left-truncation", "selection-bias", "standardization"]
+expert_time_estimate_hours = 6.0
+difficulty_explanation = """
+The inspection archive is a probability sample of risk intervals, not a cohort census. Inspection
+frequency changes with warning state, service age, model and operating epoch; units enter after
+commissioning at model-dependent ages; and historical environment mix differs by model. Raw
+failure counts, failure per inspection and a survival curve on time since archive entry therefore
+answer the wrong questions and reverse the reliability order. The exact interval inclusion
+probability, original service age and a common target environment distribution make the requested
+counterfactual identifiable, but the solver must combine delayed-entry survival reasoning,
+Horvitz-Thompson risk sets and direct standardization correctly.
+"""
+solution_explanation = """
+Each inspected record represents 1 / inspection_probability at-risk unit-months in its
+model/environment/service-age cell. Fit or directly estimate the discrete failure hazard on those
+weighted risk sets. Convert the age-specific hazards to failure by month 60 as one minus the
+product of monthly survivals, separately by environment, then average those cumulative rates with
+standard_fleet.csv. The reference uses a probability-weighted marginal logistic hazard with a
+flexible service-age curve to stabilise sparse old-age cells. It does not reset age at archive
+entry and does not weight environments by their historical counts.
+"""
+verification_explanation = """
+The hidden array stores exact standardised 60-month failure probabilities from the generating
+hazard, integrating the pre-period warning distribution by Gaussian-Hermite quadrature. It is
+under tests/ and is copied into the container only after the solver completes. The verifier only
+parses the JSON artifact from /app, runs from a fresh directory with PYTHONSAFEPATH=1, checks four
+rates at 5% relative tolerance, and checks the entire ranking exactly. Calibration includes
+weighted smooth hazards and plausible wrong raw, unweighted, wrong-age and wrong-mix routes.
+"""
+
+[verifier]
+timeout_sec = 120.0
+[agent]
+timeout_sec = 3600.0
+[environment]
+build_timeout_sec = 1200.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []
